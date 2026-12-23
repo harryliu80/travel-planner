@@ -1,6 +1,8 @@
 // 错峰出行 · 北京出发全年旅行规划
 const REGION_ORDER = ["国内", "东南亚", "南亚", "中亚·中东", "欧洲", "北美", "拉美", "非洲"];
+const REGION_ICONS = { "国内": "🏮", "东南亚": "🌴", "南亚": "🛕", "中亚·中东": "🕌", "欧洲": "🏰", "北美": "🗽", "拉美": "💃", "非洲": "🦁" };
 const THEMES = ["景色", "文化", "历史", "美食", "运动"];
+const THEME_ICONS = { "景色": "🏞️", "文化": "🎭", "历史": "🏛️", "美食": "🍜", "运动": "🏄" };
 const DURATIONS = [["短途", "短途 3–4天"], ["中途", "中途 7–10天"], ["长线", "长线 2周±"]];
 const VISA_CLASS = { "免签": "v-free", "落地签": "v-voa", "电子签": "v-evisa", "签证": "v-visa" };
 const CROWD_TEXT = { 1: "人少", 2: "适中", 3: "热门" };
@@ -21,7 +23,7 @@ const MONTH_TIPS = {
   12: "圣诞+新年欧美及海岛涨价；12月上中旬出发可完美避开。"
 };
 
-let DB = null;
+let DB = null, SIGHTS = {}, IMG = { hero: {}, sights: {} };
 const state = {
   month: new Date().getMonth() + 1,
   region: "全部", dur: "全部", theme: "全部",
@@ -32,11 +34,14 @@ const app = document.getElementById("app");
 
 async function loadData() {
   if (DB) return DB;
-  const [cn, intl] = await Promise.all([
-    fetch("data/destinations-cn.json", { cache: "no-store" }).then(r => r.json()),
-    fetch("data/destinations-intl.json", { cache: "no-store" }).then(r => r.json())
+  const jget = (u) => fetch(u, { cache: "no-store" }).then(r => r.json()).catch(() => null);
+  const [cn, intl, sights, img] = await Promise.all([
+    jget("data/destinations-cn.json"), jget("data/destinations-intl.json"),
+    jget("data/sights.json"), jget("data/images.json")
   ]);
-  DB = [...cn, ...intl];
+  DB = [...(cn || []), ...(intl || [])];
+  SIGHTS = sights || {};
+  if (img) IMG = img;
   return DB;
 }
 
@@ -53,9 +58,12 @@ function visaBadge(d) {
   if (!d.visa) return "";
   const cls = VISA_CLASS[d.visa.t] || "v-visa";
   const label = d.visa.t === "签证" ? "需签证" : d.visa.t;
-  return `<span class="badge ${cls}">${label}</span>`;
+  return `<span class="badge ${cls}">🛂 ${label}</span>`;
 }
-function esc(s) { return s; } // 自有数据，无需转义
+function heroImg(d) { return IMG.hero && IMG.hero[d.id]; }
+function themeChips(d) {
+  return d.themes.map(t => `<span class="badge b-theme">${THEME_ICONS[t] || ""} ${t}</span>`).join("");
+}
 
 // ---------- home ----------
 function renderHome() {
@@ -65,17 +73,16 @@ function renderHome() {
   }).join("");
 
   const regionChips = ["全部", ...REGION_ORDER].map(r =>
-    `<button class="chip${state.region === r ? " active" : ""}" data-f="region" data-v="${r}">${r}</button>`).join("");
+    `<button class="chip${state.region === r ? " active" : ""}" data-f="region" data-v="${r}">${r === "全部" ? "全部" : (REGION_ICONS[r] + " " + r)}</button>`).join("");
   const durChips = [["全部", "全部"], ...DURATIONS].map(([v, label]) =>
-    `<button class="chip${state.dur === v ? " active" : ""}" data-f="dur" data-v="${v}">${label === "全部" ? "全部" : label}</button>`).join("");
-  const themeChips = ["全部", ...THEMES].map(t =>
-    `<button class="chip${state.theme === t ? " active" : ""}" data-f="theme" data-v="${t}">${t}</button>`).join("");
+    `<button class="chip${state.dur === v ? " active" : ""}" data-f="dur" data-v="${v}">${label === "全部" ? "全部" : "⏱ " + label}</button>`).join("");
+  const themeChipsF = ["全部", ...THEMES].map(t =>
+    `<button class="chip${state.theme === t ? " active" : ""}" data-f="theme" data-v="${t}">${t === "全部" ? "全部" : (THEME_ICONS[t] + " " + t)}</button>`).join("");
   const toggles = `
-    <button class="chip toggle${state.visaOnly ? " active" : ""}" data-f="visaOnly">免签/落地签</button>
-    <button class="chip toggle${state.nicheOnly ? " active" : ""}" data-f="nicheOnly">只看小众</button>
-    <button class="chip toggle${state.cheapOnly ? " active" : ""}" data-f="cheapOnly">经济优先 ¥</button>`;
+    <button class="chip toggle${state.visaOnly ? " active" : ""}" data-f="visaOnly">🛂 免签/落地签</button>
+    <button class="chip toggle${state.nicheOnly ? " active" : ""}" data-f="nicheOnly">💎 只看小众</button>
+    <button class="chip toggle${state.cheapOnly ? " active" : ""}" data-f="cheapOnly">💰 经济优先</button>`;
 
-  // filter
   const list = DB
     .map(d => ({ d, match: monthMatch(d, state.month) }))
     .filter(({ d, match }) => {
@@ -95,7 +102,7 @@ function renderHome() {
 
   const cards = groups.map(g => `
     <section class="region-group">
-      <h2 class="region-title">${g.region} <small>${g.items.length} 个推荐</small></h2>
+      <h2 class="region-title">${REGION_ICONS[g.region]} ${g.region} <small>${g.items.length} 个推荐</small></h2>
       ${g.items.map(({ d, match }) => renderCard(d, match)).join("")}
     </section>`).join("");
 
@@ -103,12 +110,12 @@ function renderHome() {
     <div class="month-bar">${monthChips}</div>
     <div class="month-tip">💡 ${MONTH_TIPS[state.month]}</div>
     <div class="filters">
-      <div class="filter-row"><span class="filter-label">地区</span>${regionChips}</div>
-      <div class="filter-row"><span class="filter-label">时长</span>${durChips}</div>
-      <div class="filter-row"><span class="filter-label">主题</span>${themeChips}</div>
-      <div class="filter-row"><span class="filter-label">偏好</span>${toggles}</div>
+      <div class="filter-row"><span class="filter-label">🌍 地区</span>${regionChips}</div>
+      <div class="filter-row"><span class="filter-label">⏱ 时长</span>${durChips}</div>
+      <div class="filter-row"><span class="filter-label">🎯 主题</span>${themeChipsF}</div>
+      <div class="filter-row"><span class="filter-label">✨ 偏好</span>${toggles}</div>
     </div>
-    <div class="result-count">${state.month}月共 ${list.length} 个推荐目的地</div>
+    <div class="result-count">📅 ${state.month}月共 ${list.length} 个推荐目的地</div>
     ${cards || `<div class="empty">该组合下暂无推荐，试试放宽筛选条件</div>`}`;
 
   app.querySelectorAll("[data-month]").forEach(el => el.addEventListener("click", () => {
@@ -126,24 +133,29 @@ function renderHome() {
 
 function renderCard(d, match) {
   const avoid = avoidReasons(d, state.month);
-  const durBadges = d.dur.map(x => `<span class="badge">${DURATIONS.find(t => t[0] === x)[1]}</span>`).join("");
+  const durBadges = d.dur.map(x => `<span class="badge">⏱ ${DURATIONS.find(t => t[0] === x)[1]}</span>`).join("");
+  const hero = heroImg(d);
   return `
-  <a class="card" href="#/d/${d.id}">
-    <div class="card-top">
-      <span class="dname">${d.name}</span>
-      <span class="country">${d.country}</span>
-      ${d.niche ? `<span class="tag-niche">小众</span>` : ""}
-      ${match === 1 ? `<span class="tag-ok">次佳月份</span>` : ""}
+  <a class="card${hero ? " has-img" : ""}" href="#/d/${d.id}">
+    <div class="card-body">
+      <div class="card-top">
+        <span class="dname">${d.name}</span>
+        <span class="country">${d.country}</span>
+        ${d.niche ? `<span class="tag-niche">💎 小众</span>` : ""}
+        ${match === 1 ? `<span class="tag-ok">次佳月份</span>` : ""}
+      </div>
+      <div class="badges">
+        ${visaBadge(d)}
+        <span class="badge b-money">${MONEY[d.budget.level]}</span>
+        <span class="badge b-crowd${d.crowd.level}">👥 ${CROWD_TEXT[d.crowd.level]}</span>
+        ${durBadges}
+        <span class="badge">✈️ ${d.fly}</span>
+      </div>
+      <div class="badges">${themeChips(d)}</div>
+      <div class="climate">🌤 ${d.climate}</div>
+      ${avoid.length ? `<div class="avoid-note">⚠️ ${avoid[0]}</div>` : ""}
     </div>
-    <div class="badges">
-      ${visaBadge(d)}
-      <span class="badge b-money">${MONEY[d.budget.level]}</span>
-      <span class="badge b-crowd${d.crowd.level}">人流·${CROWD_TEXT[d.crowd.level]}</span>
-      ${durBadges}
-      <span class="badge">✈ ${d.fly}</span>
-    </div>
-    <div class="climate">🌤 ${d.climate}</div>
-    ${avoid.length ? `<div class="avoid-note">⚠ ${avoid[0]}</div>` : ""}
+    ${hero ? `<div class="card-img"><img src="${hero}" alt="${d.name}" loading="lazy"></div>` : ""}
   </a>`;
 }
 
@@ -164,51 +176,69 @@ function renderDetail(id) {
   const avoidList = (d.avoid || []).map(a =>
     `<li>${a.m.map(m => m + "月").join("、")}：${a.r}</li>`).join("");
 
+  const hero = heroImg(d);
+  const sightImgs = (IMG.sights && IMG.sights[d.id]) || {};
+  const sightsData = (SIGHTS[d.id] && SIGHTS[d.id].s) || d.sights.map(n => ({ n, d: "" }));
+  const sightsHtml = sightsData.map((s, i) => {
+    const img = sightImgs[String(i)];
+    return `
+    <li class="sight-item">
+      ${img ? `<img class="sight-img" src="${img}" alt="${s.n}" loading="lazy">` : `<div class="sight-img sight-noimg">📍</div>`}
+      <div class="sight-text">
+        <div class="sight-name">${s.n}</div>
+        ${s.d ? `<div class="sight-desc">${s.d}</div>` : ""}
+      </div>
+    </li>`;
+  }).join("");
+
   app.innerHTML = `
     <a class="back-link" href="#/">← 返回 ${state.month}月推荐</a>
     <article class="detail">
-      <h1>${d.name}</h1>
-      <div class="sub">${d.country} · ${d.region} ${d.niche ? "· 小众推荐" : ""} · ${d.en}</div>
+      ${hero ? `<div class="detail-hero"><img src="${hero}" alt="${d.name}"><div class="detail-hero-title"><h1>${d.name}</h1><div>${REGION_ICONS[d.region]} ${d.country} · ${d.region} ${d.niche ? "· 💎 小众推荐" : ""}</div></div></div>` : ""}
+      <div class="detail-body">
+      ${hero ? "" : `<h1>${d.name}</h1><div class="sub">${REGION_ICONS[d.region]} ${d.country} · ${d.region} ${d.niche ? "· 💎 小众推荐" : ""} · ${d.en}</div>`}
       <div class="badges">
         ${visaBadge(d)}
         <span class="badge b-money">${MONEY[d.budget.level]}</span>
-        <span class="badge b-crowd${d.crowd.level}">人流·${CROWD_TEXT[d.crowd.level]}</span>
-        ${d.themes.map(t => `<span class="badge">${t}</span>`).join("")}
+        <span class="badge b-crowd${d.crowd.level}">👥 人流·${CROWD_TEXT[d.crowd.level]}</span>
+        ${themeChips(d)}
       </div>
 
-      <h2>最佳月份</h2>
+      <h2>📅 最佳月份</h2>
       <div class="ms-legend">■ 绿=最佳 · 黄=次佳 · 红=注意/避开</div>
       <div class="month-strip">${strip}</div>
       ${avoidList ? `<ul class="avoid-list">${avoidList}</ul>` : ""}
 
-      <h2>气候</h2>
+      <h2>🌤 气候</h2>
       <p>${d.climate}</p>
 
-      <h2>基本信息</h2>
+      <h2>ℹ️ 基本信息</h2>
       <dl class="kv">
-        <dt>交通</dt><dd>${d.fly}</dd>
-        ${d.visa ? `<dt>签证</dt><dd>${d.visa.d}</dd>` : ""}
-        <dt>建议时长</dt><dd>${d.dur.map(x => DURATIONS.find(t => t[0] === x)[1]).join(" / ")}</dd>
+        <dt>✈️ 交通</dt><dd>${d.fly}</dd>
+        ${d.visa ? `<dt>🛂 签证</dt><dd>${d.visa.d}</dd>` : ""}
+        <dt>⏱ 时长</dt><dd>${d.dur.map(x => DURATIONS.find(t => t[0] === x)[1]).join(" / ")}</dd>
       </dl>
 
-      <h2>预算估算（淡季 / 人均）</h2>
+      <h2>💰 预算估算（淡季 / 人均）</h2>
       <dl class="kv">
-        <dt>机票</dt><dd>${d.budget.flight}</dd>
-        <dt>住宿</dt><dd>${d.budget.hotel}</dd>
-        <dt>日花费</dt><dd>${d.budget.daily}</dd>
+        <dt>✈️ 机票</dt><dd>${d.budget.flight}</dd>
+        <dt>🏨 住宿</dt><dd>${d.budget.hotel}</dd>
+        <dt>💵 日花费</dt><dd>${d.budget.daily}</dd>
       </dl>
 
-      <h2>人流与客源</h2>
+      <h2>👥 人流与客源</h2>
       <dl class="kv">
-        <dt>高峰时段</dt><dd>${d.crowd.peak}</dd>
-        <dt>主要客源</dt><dd>${d.crowd.source}</dd>
+        <dt>📈 高峰</dt><dd>${d.crowd.peak}</dd>
+        <dt>🌍 客源</dt><dd>${d.crowd.source}</dd>
       </dl>
 
-      <h2>主要景点 / 体验</h2>
-      <ul class="sight-list">${d.sights.map(s => `<li>${s}</li>`).join("")}</ul>
+      <h2>📍 主要景点 / 体验</h2>
+      <ul class="sight-list">${sightsHtml}</ul>
 
-      <h2>错峰建议</h2>
-      <div class="tips-box">💡 ${d.tips}</div>
+      <h2>💡 错峰建议</h2>
+      <div class="tips-box">${d.tips}</div>
+      <div class="img-credit">图片来自 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikipedia / Wikimedia Commons</a>（自由版权协议）</div>
+      </div>
     </article>`;
   window.scrollTo(0, 0);
 }
@@ -219,14 +249,14 @@ function renderAbout() {
   <article class="about">
     <h1>攻略说明 · 用最少的钱玩到最好</h1>
 
-    <h2>怎么用这个站</h2>
+    <h2>📖 怎么用这个站</h2>
     <ul>
-      <li>按<b>出发月份</b>浏览推荐，绿色徽章「免签」优先考虑，⚠ 提示该月的坑。</li>
+      <li>按<b>出发月份</b>浏览推荐，绿色徽章「🛂 免签」优先考虑，⚠️ 提示该月的坑。</li>
       <li>三个时长档位：<b>短途3–4天</b>（周末+1~2天假）、<b>中途7–10天</b>、<b>长线2周±</b>（拼长假）。</li>
-      <li>「经济优先 ¥」只看人均日花费低的目的地；「只看小众」发现冷门宝藏。</li>
+      <li>「💰 经济优先」只看人均日花费低的目的地；「💎 只看小众」发现冷门宝藏。</li>
     </ul>
 
-    <h2>错峰省钱五原则</h2>
+    <h2>💸 错峰省钱五原则</h2>
     <ul>
       <li><b>躲开三座大山</b>：春节（2026年2/17前后两周）、国庆（10/1–10/8）、暑假（7月中–8月中）。同一目的地价差可达2–5倍。</li>
       <li><b>瞄准黄金淡季</b>：3月、5月下旬、9月、10月中下旬、11月、12月上旬——天气不差、价格腰斩。</li>
@@ -235,7 +265,7 @@ function renderAbout() {
       <li><b>酒店</b>：旺季交界的「shoulder season」房价常为峰值一半；大城市住地铁沿线非核心区；海岛选「居民岛/镇上+1晚体验级」组合。</li>
     </ul>
 
-    <h2>全年错峰日历（北京出发）</h2>
+    <h2>🗓 全年错峰日历（北京出发）</h2>
     <table>
       <tr><th>月份</th><th>优先方向</th></tr>
       <tr><td>1月</td><td>东南亚避寒（春节前出发）、哈尔滨冰雪、滑雪、斯里兰卡、埃及</td></tr>
@@ -251,7 +281,7 @@ function renderAbout() {
       <tr><td>12月</td><td>上中旬出发：哈尔滨冰雪、三亚、西双版纳、斯里兰卡、极光（圣诞前）</td></tr>
     </table>
 
-    <h2>签证速查（截至2025年底，出行前核实）</h2>
+    <h2>🛂 签证速查（截至2025年底，出行前核实）</h2>
     <ul>
       <li><b>免签</b>：泰国、新加坡、马来西亚、阿联酋、卡塔尔、哈萨克斯坦、乌兹别克斯坦、格鲁吉亚、伊朗、塞尔维亚、波黑、阿尔巴尼亚（旺季）、摩洛哥、突尼斯、毛里求斯、塞舌尔、古巴、富国岛（越南）</li>
       <li><b>落地签/免费电子签</b>：尼泊尔、马尔代夫、斯里兰卡、老挝、柬埔寨、埃及、约旦、坦桑尼亚、纳米比亚</li>
@@ -259,11 +289,12 @@ function renderAbout() {
       <li><b>需办签证</b>：申根（欧洲多国通用）、美国、加拿大、英国、澳新、巴西、南非、印度（电子签）</li>
     </ul>
 
-    <h2>数据口径与免责</h2>
+    <h2>⚖️ 数据口径与免责</h2>
     <ul>
       <li>机票为北京往返经济舱<b>淡季估算</b>；酒店为双人间人均参考价；随汇率与季节浮动。</li>
       <li>签证与入境政策变动频繁，出发前以使领馆及移民局官方信息为准。</li>
       <li>2026年春节为2月17日；每年农历节日日期不同，注意换算。</li>
+      <li>目的地与景点图片来自 Wikipedia / Wikimedia Commons（自由版权协议）。</li>
     </ul>
   </article>`;
   window.scrollTo(0, 0);
