@@ -1,7 +1,7 @@
 {
 "hero": {
 "harbin": "assets/img/hero/harbin.jpg",
-"jilin-ski": "assets/img/hero/jilin-ski.jpg",
+"jilin-ski": "assets/img/sights/jilin-ski_2.jpg",
 "altay": "assets/img/hero/altay.jpg",
 "chongli": "assets/img/hero/chongli.jpg",
 "sanya": "assets/img/hero/sanya.jpg",
@@ -13,7 +13,7 @@
 "yangzhou": "assets/img/hero/yangzhou.jpg",
 "quanzhou": "assets/img/hero/quanzhou.jpg",
 "chaoshan": "assets/img/hero/chaoshan.jpg",
-"qinghai": "assets/img/hero/qinghai.jpg",
+"qinghai": "assets/img/sights/qinghai_1.jpg",
 "yili": "assets/img/hero/yili.png",
 "hulunbuir": "assets/img/hero/hulunbuir.jpg",
 "guizhou": "assets/img/hero/guizhou.jpg",
@@ -21,13 +21,12 @@
 "changbai": "assets/img/hero/changbai.jpg",
 "qingdao": "assets/img/hero/qingdao.jpg",
 "kanas": "assets/img/hero/kanas.jpg",
-"ejina": "assets/img/hero/ejina.jpg",
+"ejina": "assets/img/sights/ejina_4.jpg",
 "daocheng": "assets/img/hero/daocheng.jpg",
 "kashgar": "assets/img/hero/kashgar.jpg",
 "shanxi": "assets/img/hero/shanxi.jpg",
 "dunhuang": "assets/img/hero/dunhuang.jpg",
 "xiapu": "assets/img/hero/xiapu.png",
-"weizhou": "assets/img/hero/weizhou.png",
 "chiangmai": "assets/img/hero/chiangmai.jpg",
 "bangkok": "assets/img/hero/bangkok.jpg",
 "phuket": "assets/img/hero/phuket.jpg",
@@ -38,16 +37,16 @@
 "penang": "assets/img/hero/penang.jpg",
 "singapore": "assets/img/hero/singapore.jpg",
 "bali": "assets/img/hero/bali.jpg",
-"cebu": "assets/img/hero/cebu.jpg",
+"cebu": "assets/img/sights/cebu_1.jpg",
 "srilanka": "assets/img/hero/srilanka.jpeg",
 "nepal": "assets/img/hero/nepal.jpg",
-"maldives": "assets/img/hero/maldives.png",
+"maldives": "assets/img/sights/maldives_1.jpg",
 "india": "assets/img/hero/india.jpeg",
 "uzbekistan": "assets/img/hero/uzbekistan.jpg",
 "almaty": "assets/img/hero/almaty.jpg",
 "kyrgyzstan": "assets/img/hero/kyrgyzstan.jpg",
 "georgia": "assets/img/hero/georgia.jpg",
-"dubai": "assets/img/hero/dubai.jpg",
+"dubai": "assets/img/sights/dubai_4.jpg",
 "jordan": "assets/img/hero/jordan.jpg",
 "turkey": "assets/img/hero/turkey.jpg",
 "iran": "assets/img/hero/iran.jpg",
@@ -56,7 +55,7 @@
 "portugal": "assets/img/hero/portugal.jpg",
 "spain": "assets/img/hero/spain.jpg",
 "italy": "assets/img/hero/italy.jpg",
-"greece": "assets/img/hero/greece.png",
+"greece": "assets/img/sights/greece_2.jpg",
 "centraleurope": "assets/img/hero/centraleurope.jpg",
 "tromso": "assets/img/hero/tromso.jpg",
 "switzerland": "assets/img/hero/switzerland.jpg",
@@ -74,7 +73,7 @@
 "morocco": "assets/img/hero/morocco.jpg",
 "egypt": "assets/img/hero/egypt.jpg",
 "kenya": "assets/img/hero/kenya.jpg",
-"tanzania": "assets/img/hero/tanzania.png",
+"tanzania": "assets/img/sights/tanzania_4.jpg",
 "southafrica": "assets/img/hero/southafrica.jpg",
 "mauritius": "assets/img/hero/mauritius.jpg",
 "namibia": "assets/img/hero/namibia.jpg",
@@ -138,8 +137,7 @@
 "4": "assets/img/sights/qinghai_4.jpg"
 },
 "yili": {
-"0": "assets/img/sights/yili_0.png",
-"2": "assets/img/sights/yili_2.png"
+"0": "assets/img/sights/yili_0.png"
 },
 "hulunbuir": {
 "1": "assets/img/sights/hulunbuir_1.jpg",
@@ -381,10 +379,8 @@
 "5": "assets/img/sights/italy_5.jpg"
 },
 "greece": {
-"0": "assets/img/sights/greece_0.png",
 "1": "assets/img/sights/greece_1.jpg",
 "2": "assets/img/sights/greece_2.jpg",
-"3": "assets/img/sights/greece_3.png",
 "4": "assets/img/sights/greece_4.jpg"
 },
 "centraleurope": {
@@ -507,7 +503,6 @@
 "4": "assets/img/sights/kenya_4.jpg"
 },
 "tanzania": {
-"0": "assets/img/sights/tanzania_0.png",
 "1": "assets/img/sights/tanzania_1.jpg",
 "2": "assets/img/sights/tanzania_2.jpg",
 "3": "assets/img/sights/tanzania_3.jpg",

@@ -11,6 +11,26 @@ os.chdir(ROOT)
 UA = {"User-Agent": "travel-planner-static-site/1.0 (personal static website builder)"}
 DELAY = 0.15  # 请求间隔秒
 
+# 词条配图是地图、卫星图等不适合做封面的：改用同目的地的景点图（None 表示不放封面）
+HERO_OVERRIDES = {
+    "maldives": 1, "greece": 2, "tanzania": 4, "qinghai": 1, "ejina": 4,
+    "jilin-ski": 2, "dubai": 4, "cebu": 1, "weizhou": None,
+}
+# 地图、路牌类景点缩略图，改显示占位
+SIGHT_SKIP = {"greece": ["0", "3"], "tanzania": ["0"], "yili": ["2"]}
+
+
+def apply_overrides(manifest):
+    for did, idx in HERO_OVERRIDES.items():
+        path = None if idx is None else manifest["sights"].get(did, {}).get(str(idx))
+        if path:
+            manifest["hero"][did] = path
+        else:
+            manifest["hero"].pop(did, None)
+    for did, keys in SIGHT_SKIP.items():
+        for k in keys:
+            manifest["sights"].get(did, {}).pop(k, None)
+
 def http_get(url, timeout=30):
     """GET with 429 backoff retry."""
     for attempt in range(5):
@@ -95,6 +115,7 @@ def main():
         if done % 50 == 0:
             print(f"  progress {done}/{len(jobs)}")
 
+    apply_overrides(manifest)
     Path("data/images.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=0), encoding="utf-8")
     n_hero = len(manifest["hero"])
